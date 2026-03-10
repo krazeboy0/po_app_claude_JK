@@ -1,7 +1,11 @@
 import 'dotenv/config'
 import express from 'express'
+import path from 'path'
+import { fileURLToPath } from 'url'
 import { connectDb } from './db.js'
 import { Po } from './models/Po.js'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const app = express()
 app.use(express.json({ limit: '50mb' }))
@@ -40,7 +44,15 @@ app.delete('/api/pos/:id', async (req, res) => {
   }
 })
 
-const PORT = 3001
+// Serve built frontend in production
+if (process.env['NODE_ENV'] === 'production') {
+  app.use(express.static(path.join(__dirname, '../dist')))
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(__dirname, '../dist/index.html'))
+  })
+}
+
+const PORT = process.env['PORT'] ?? 3001
 
 connectDb()
   .then(() => {
